@@ -1,0 +1,9 @@
+{
+  "name": "ZHALGAS LIFE",
+  "short_name": "ZHALGAS LIFE",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#101923",
+  "theme_color": "#172638",
+  "lang": "ru"
+}

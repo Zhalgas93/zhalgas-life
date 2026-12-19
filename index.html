@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#172638">
+<link rel="manifest" href="manifest.webmanifest">
+<title>ZHALGAS LIFE</title>
+<style>
+:root{--bg:#101923;--panel:#1b2a39;--panel2:#24384b;--text:#f4f7fb;--muted:#a9bacb;--accent:#82c7a5;--line:#304457}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 16px calc(88px + env(safe-area-inset-bottom))}
+header{padding:22px 4px 16px;display:flex;justify-content:space-between;align-items:center}h1{font-size:23px;letter-spacing:1.5px;margin:0}small,.muted{color:var(--muted)}.date{font-size:14px;color:var(--muted);margin-top:5px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}.hero{background:linear-gradient(135deg,#213b50,#172638)}.eyebrow{font-size:12px;color:#b9ccdc;letter-spacing:1px}.time{font-size:32px;font-weight:700;margin:7px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tile{background:var(--panel2);border-radius:15px;padding:15px;min-height:105px}.tile b{display:block;margin:8px 0 4px}.tile span{font-size:13px;color:var(--muted)}
+button,input,select{font:inherit}button{border:0;border-radius:12px;padding:12px 14px;background:var(--accent);color:#10221a;font-weight:650}button.secondary{background:#30475b;color:var(--text)}button.danger{background:#613b43;color:#fff}.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}input,select{width:100%;padding:12px;border-radius:11px;border:1px solid var(--line);background:#101d29;color:var(--text);margin:6px 0 12px}label{font-size:13px;color:var(--muted)}.task{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}.task:last-child{border:0}.task input{width:20px;margin:0}.task.done .taskname{text-decoration:line-through;color:var(--muted)}nav{position:fixed;bottom:0;left:0;right:0;background:#142230;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:10px 4px calc(10px + env(safe-area-inset-bottom));}nav button{background:transparent;color:var(--muted);padding:8px 6px;font-size:12px}nav button.active{color:var(--accent)}.view{display:none}.view.active{display:block}.empty{color:var(--muted);font-size:14px;padding:10px 0}.hint{font-size:12px;color:var(--muted);line-height:1.5}
+</style>
+</head>
+<body>
+<header><div><h1>ZHALGAS LIFE</h1><div class="date" id="today"></div></div><div aria-label="Личный кабинет">◉</div></header>
+<main>
+<section id="home" class="view active">
+ <div class="card hero"><div class="eyebrow">МОЙ ДЕНЬ</div><div class="time" id="clock">--:--</div><div id="dayStatus" class="muted">Твой личный диспетчер</div></div>
+ <div class="grid">
+  <div class="tile" onclick="show('calendar')">▦<b>Календарь</b><span>Планы и события</span></div>
+  <div class="tile" onclick="show('alarms')">◷<b>Напоминания</b><span>Задачи и сигналы</span></div>
+  <div class="tile" onclick="show('work')">⌂<b>Работа</b><span>Объекты и заметки</span></div>
+  <div class="tile" onclick="show('settings')">⚙<b>Настройки</b><span>Личные параметры</span></div>
+ </div>
+ <div class="card"><b>Задачи на сегодня</b><div id="homeTasks" class="empty">Пока задач нет. Добавь первую во вкладке «Задачи».</div></div>
+ <div class="card"><b>Быстрое добавление</b><input id="quickTask" placeholder="Например: позвонить заказчику"><button onclick="addQuick()">Добавить задачу</button></div>
+</section>
+<section id="calendar" class="view">
+ <h2>Календарь</h2><div class="card"><label>Дата</label><input type="date" id="eventDate"><label>Событие</label><input id="eventTitle" placeholder="Название события"><label>Время</label><input type="time" id="eventTime"><div class="row"><button onclick="addEvent()">Добавить</button><button class="secondary" onclick="requestNotifications()">Разрешить уведомления</button></div></div>
+ <div class="card"><b>Предстоящие события</b><div id="eventsList" class="empty">Событий пока нет.</div></div>
+</section>
+<section id="alarms" class="view">
+ <h2>Задачи и напоминания</h2><div class="card"><label>Новая задача</label><input id="taskTitle" placeholder="Что нужно сделать?"><label>Срок (необязательно)</label><input id="taskDue" type="datetime-local"><button onclick="addTask()">Сохранить задачу</button></div>
+ <div class="card"><b>Мои задачи</b><div id="tasksList" class="empty">Задач пока нет.</div></div>
+ <p class="hint">Важно: эта первая веб-версия не является полноценным системным будильником. Браузер iPhone может ограничивать звук и выполнение напоминаний в фоне. Для надёжного громкого будильника потребуется отдельная нативная iOS-реализация.</p>
+</section>
+<section id="work" class="view">
+ <h2>Работа</h2><div class="card"><label>Текущий объект</label><input id="projectName" placeholder="Название объекта"><label>Заметка по работе</label><textarea id="workNote" rows="4" style="width:100%;background:#101d29;color:white;border:1px solid var(--line);border-radius:11px;padding:12px"></textarea><button onclick="saveWork()">Сохранить</button></div><div class="card"><b>Мои рабочие правила</b><p class="hint">Работа может быть в любой день недели. Суббота и воскресенье не считаются автоматическими выходными. Детский сад закрыт по выходным.</p></div>
+</section>
+<section id="settings" class="view">
+ <h2>Настройки</h2><div class="card"><b>Личный профиль</b><p class="muted">Один пользователь · личный кабинет</p><label>Имя</label><input value="Жалгас" id="profileName"><button onclick="saveProfile()">Сохранить профиль</button></div>
+ <div class="card"><b>Данные</b><p class="hint">Пока данные сохраняются локально в этом браузере на устройстве. Они не синхронизируются с Google Calendar и не имеют облачной резервной копии.</p><button class="secondary" onclick="exportData()">Экспортировать мои данные</button></div>
+ <div class="card"><b>Установка на iPhone</b><p class="hint">После размещения приложения на защищённом HTTPS-адресе открой его в Safari → «Поделиться» → «На экран Домой».</p></div>
+</section>
+</main>
+<nav><button class="active" data-view="home" onclick="show('home')">⌂<br>Главная</button><button data-view="calendar" onclick="show('calendar')">▦<br>Календарь</button><button data-view="alarms" onclick="show('alarms')">◷<br>Задачи</button><button data-view="work" onclick="show('work')">⌁<br>Работа</button><button data-view="settings" onclick="show('settings')">⚙<br>Настройки</button></nav>
+<script>
+const KEY='zhalgas-life-v1';let data=JSON.parse(localStorage.getItem(KEY)||'{"tasks":[],"events":[],"work":{},"profile":"Жалгас"}');
+const save=()=>localStorage.setItem(KEY,JSON.stringify(data));
+function show(id){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.view===id));render()}
+function addQuick(){let v=document.getElementById('quickTask').value.trim();if(!v)return;data.tasks.push({id:Date.now(),title:v,done:false});document.getElementById('quickTask').value='';save();render()}
+function addTask(){let v=document.getElementById('taskTitle').value.trim();if(!v)return;data.tasks.push({id:Date.now(),title:v,due:document.getElementById('taskDue').value,done:false});document.getElementById('taskTitle').value='';save();render()}
+function toggleTask(id){let t=data.tasks.find(x=>x.id===id);if(t)t.done=!t.done;save();render()}
+function deleteTask(id){data.tasks=data.tasks.filter(x=>x.id!==id);save();render()}
+function addEvent(){let title=eventTitle.value.trim();if(!title||!eventDate.value)return;data.events.push({id:Date.now(),title,date:eventDate.value,time:eventTime.value});save();eventTitle.value='';render()}
+function deleteEvent(id){data.events=data.events.filter(x=>x.id!==id);save();render()}
+function saveWork(){data.work={name:projectName.value,note:workNote.value};save();alert('Сохранено на этом устройстве')}
+function saveProfile(){data.profile=profileName.value;save();alert('Профиль сохранён')}
+async function requestNotifications(){if(!('Notification'in window)){alert('Уведомления не поддерживаются этим браузером');return}let p=await Notification.requestPermission();alert(p==='granted'?'Разрешение получено. Фоновая доставка зависит от установки и поддержки iOS.':'Разрешение не предоставлено')}
+function exportData(){let b=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='zhalgas-life-backup.json';a.click();URL.revokeObjectURL(a.href)}
+function render(){let tasks=data.tasks;let html=tasks.length?tasks.map(t=>`<div class="task ${t.done?'done':''}"><input type="checkbox" ${t.done?'checked':''} onchange="toggleTask(${t.id})"><div style="flex:1"><div class="taskname">${esc(t.title)}</div>${t.due?`<small>${esc(t.due.replace('T',' '))}</small>`:''}</div><button class="danger" onclick="deleteTask(${t.id})">×</button></div>`).join(''):'<div class="empty">Задач пока нет.</div>';tasksList.innerHTML=html;homeTasks.innerHTML=tasks.filter(t=>!t.done).slice(0,4).map(t=>'• '+esc(t.title)).join('<br>')||'Активных задач нет.';
+let ev=[...data.events].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));eventsList.innerHTML=ev.length?ev.map(e=>`<div class="task"><div style="flex:1"><b>${esc(e.title)}</b><br><small>${e.date} ${e.time||''}</small></div><button class="danger" onclick="deleteEvent(${e.id})">×</button></div>`).join(''):'<div class="empty">Событий пока нет.</div>';
+projectName.value=data.work.name||'';workNote.value=data.work.note||'';profileName.value=data.profile||'Жалгас'}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function tick(){let d=new Date();clock.textContent=d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});today.textContent=d.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long',year:'numeric'});dayStatus.textContent='Твой день — под твоим контролем'}
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+tick();setInterval(tick,15000);render();
+</script>
+</body></html>
